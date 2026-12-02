@@ -90,4 +90,5 @@ else
 	append="$append console=0 b115200"
 fi
 exec qemu-system-x86_64 -m $mem -smp $smp $gfx -serial stdio $kvm \
+	-device virtio-keyboard-pci -device virtio-tablet-pci \
 	$net9p $slirp -kernel $elf -append "$append"
