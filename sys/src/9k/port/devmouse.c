@@ -568,12 +568,12 @@ mousetrack(int dx, int dy, int b, int msec)
 	if(x < gscreen->clipr.min.x)
 		x = gscreen->clipr.min.x;
 	if(x >= gscreen->clipr.max.x)
-		x = gscreen->clipr.max.x;
+		x = gscreen->clipr.max.x - 1;
 	y = mouse.xy.y + dy;
 	if(y < gscreen->clipr.min.y)
 		y = gscreen->clipr.min.y;
 	if(y >= gscreen->clipr.max.y)
-		y = gscreen->clipr.max.y;
+		y = gscreen->clipr.max.y - 1;
 
 	lastb = mouse.buttons;
 	mouse.xy = Pt(x, y);
@@ -587,6 +587,44 @@ mousetrack(int dx, int dy, int b, int msec)
 	 * queue any more events until a reader polls the mouse.
 	 */
 	if(!mouse.qfull && lastb != b) {	/* add to ring */
+		mouse.queue[mouse.wi] = mouse.Mousestate;
+		if(++mouse.wi == nelem(mouse.queue))
+			mouse.wi = 0;
+		if(mouse.wi == mouse.ri)
+			mouse.qfull = 1;
+	}
+	wakeup(&mouse.r);
+	drawactive(1);
+}
+
+/*
+ * like mousetrack() except x and y are absolute position.
+ */
+void
+mousetrackpos(int x, int y, int b, int msec)
+{
+	int lastb;
+
+	if(gscreen==nil)
+		return;
+
+	if(x < gscreen->clipr.min.x)
+		x = gscreen->clipr.min.x;
+	if(x >= gscreen->clipr.max.x)
+		x = gscreen->clipr.max.x - 1;
+	if(y < gscreen->clipr.min.y)
+		y = gscreen->clipr.min.y;
+	if(y >= gscreen->clipr.max.y)
+		y = gscreen->clipr.max.y - 1;
+
+	lastb = mouse.buttons;
+	mouse.xy = Pt(x, y);
+	mouse.buttons = b|kbdbuttons;
+	mouse.redraw = 1;
+	mouse.counter++;
+	mouse.msec = msec;
+
+	if(!mouse.qfull && lastb != b){
 		mouse.queue[mouse.wi] = mouse.Mousestate;
 		if(++mouse.wi == nelem(mouse.queue))
 			mouse.wi = 0;

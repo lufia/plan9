@@ -61,6 +61,7 @@ link +dev
 	ethermedium
 	loopbackmedium
 	netdevmedium
+	kbdvirtio10	pci
 
 #	acpi		hpet
 #	ht
