@@ -539,7 +539,7 @@ Baddev:
 			delay(1);
 		cfg->status = Acknowledge|Driver;
 
-		/* negotiate features: VERSION_1 (bit 32) and the mount tag */
+		/* negotiate features: VERSION_1 (bit 32) */
 		cfg->devfeatsel = 1;
 		if((cfg->devfeat & 1) == 0){
 			print("kbdvirtio10: VIRTIO_F_VERSION_1 missing\n");
