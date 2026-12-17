@@ -8,25 +8,81 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+    - name: Mount statsfs
+      id: statsfs
+      uses: lufia/statsfs/.github/actions/mount@e6e63c558a025f63e065e1f29cbc794207bb63f53d90feb41d6b5582681aaaa3
+      with:
+        name: job/${{ github.job }}
+        version: main
+      env:
+        OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: https://otlp.mackerelio.com:4317
+        OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: https://otlp-vaxila.mackerelio.com/v1/traces
+        OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: https://otlp.mackerelio.com:4318
+        OTEL_EXPORTER_OTLP_HEADERS: "X-Mackerel-Client-Token=${{ secrets.MACKEREL_CLIENT_TOKEN }}"
+        OTEL_SERVICE_NAME: github-plan9-build
+      background: true
+    - name: Init statsfs
+      uses: lufia/statsfs/.github/actions/init@e6e63c558a025f63e065e1f29cbc794207bb63f53d90feb41d6b5582681aaaa3
+      id: init
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Setup qemu
       run: |
+        exec {fd}<"$MOUNTPOINT/$CONTEXT/clone"
+        read -r ctx <&$fd
+        echo 'start Setup qemu' >"$MOUNTPOINT/$ctx/trace"
+
         sudo apt update
         sudo apt -y install qemu-system-x86 expect
+
+        exec {fd}<&-
+      env:
+        MOUNTPOINT: ${{ steps.init.outputs.mountpoint }}
+        CONTEXT: ${{ steps.init.outputs.context }}
     - name: Install plan9 binaries from the latest release
       run: |
+        exec {fd}<"$MOUNTPOINT/$CONTEXT/clone"
+        read -r ctx <&$fd
+        echo 'start Install plan9 binaries' >"$MOUNTPOINT/$ctx/trace"
+
         gh release download --pattern=x86.tar.gz
         tar zxf x86.tar.gz
         rm -f x86.tar.gz
+
+        exec {fd}<&-
       env:
         GH_TOKEN: ${{ github.token }}
+        MOUNTPOINT: ${{ steps.init.outputs.mountpoint }}
+        CONTEXT: ${{ steps.init.outputs.context }}
     - name: Enable KVM
       run: |
+        exec {fd}<"$MOUNTPOINT/$CONTEXT/clone"
+        read -r ctx <&$fd
+        echo 'start Enable KVM' >"$MOUNTPOINT/$ctx/trace"
+
         echo 'KERNEL=="kvm", GROUP="kvm", MODE="0660"' \
           | sudo tee /etc/udev/rules.d/99-kvm.rules
         sudo udevadm control --reload-rules
         sudo udevadm trigger --name-match=kvm
+
+        exec {fd}<&-
+      env:
+        MOUNTPOINT: ${{ steps.init.outputs.mountpoint }}
+        CONTEXT: ${{ steps.init.outputs.context }}
     - name: Run tests
       run: |
+        exec {fd}<"$MOUNTPOINT/$CONTEXT/clone"
+        read -r ctx <&$fd
+        echo 'start Run tests' >"$MOUNTPOINT/$ctx/trace"
+
         ./boot/mkdirs
         ./.github/workflows/build.tcl
+
+        exec {fd}<&-
+      env:
+        MOUNTPOINT: ${{ steps.init.outputs.mountpoint }}
+        CONTEXT: ${{ steps.init.outputs.context }}
+    - name: Unmount statsfs
+      if: always()
+      uses: lufia/statsfs/.github/actions/unmount@e6e63c558a025f63e065e1f29cbc794207bb63f53d90feb41d6b5582681aaaa3
+    - name: Cleanup statsfs
+      cancel: statsfs
