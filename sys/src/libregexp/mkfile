@@ -21,8 +21,8 @@ UPDATE=\
 
 </sys/src/cmd/mksyslib
 
-test: test.$O $OFILES
+$O.test: test.$O $OFILES
 	$LD -o test $prereq
 
-test2: test2.$O $OFILES
+$O.test2: test2.$O $OFILES
 	$LD -o test2 $prereq
