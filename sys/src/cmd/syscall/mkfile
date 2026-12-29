@@ -17,6 +17,8 @@ UPDATE=\
 
 SYSCALL=/sys/src/libc/9syscall/sys.h
 
+CLEANFILES=$HFILES
+
 tab.h:	$SYSCALL
 	sed '/#define._X[0-9_]/d;
 		/#define.NSYSCALL/d;
@@ -24,6 +26,3 @@ tab.h:	$SYSCALL
 		tr A-Z a-z > tab.h
 	echo '	"read",	(int(*)(...))read,' >> tab.h
 	echo '	"write",	(int(*)(...))write,' >> tab.h
-
-clean:V:
-	rm -f *.[$OS] [$OS].out $TARG $HFILES

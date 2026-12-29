@@ -39,5 +39,9 @@ clean:V:
 	rm -f *.[$OS] y.tab.? y.debug y.output [$OS].* $TARG *.rb2 *.tst
 	@{cd lib; mk clean}
 
+nuke:V:
+	rm -f *.[$OS] y.tab.? y.debug y.output [$OS].* *.acid $TARG *.rb2 *.tst
+	@{cd lib; mk nuke}
+
 lib/libbzip2.a$O:
 	@{cd lib; mk}

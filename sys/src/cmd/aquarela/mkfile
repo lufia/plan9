@@ -112,3 +112,6 @@ $SLIB:	${LIBOFILES:%=$SLIB(%)}
 
 clean:V:
 	rm -f *.[$OS] y.tab.? y.debug y.output [$OS].* $TARG *.log
+
+nuke:V:
+	rm -f *.[$OS] y.tab.? y.debug y.output [$OS].* *.acid $TARG *.log

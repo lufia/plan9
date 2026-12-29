@@ -36,6 +36,3 @@ bcache.$O:	cformat.h bcache.h lru.h
 main.$O:	cformat.h bcache.h disk.h lru.h
 inode.$O:	cformat.h inode.h bcache.h disk.h lru.h
 lru.$O:		lru.h
-
-clean:V:
-	rm -f *.[$OS] [$OS].* cfs

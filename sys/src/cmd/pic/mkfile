@@ -30,11 +30,12 @@ LD=pcc
 CFLAGS=-FTV -c
 YFLAGS=-S -d
 
+CLEANFILES=\
+	picy.c\
+	picl.c\
+
 picy.c:	y.tab.c
 	mv $prereq $target
 
 picl.c:	picl.lx
 	$LEX -t $prereq > $target
-
-clean:V:
-	rm -f *.[$OS] [$OS].out y.tab.? y.debug $TARG picy.c picl.c

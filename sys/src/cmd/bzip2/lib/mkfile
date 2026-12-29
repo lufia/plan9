@@ -33,3 +33,5 @@ CFLAGS=-FV -p -DPLAN9
 clean:V:
 	rm -f *.[$OS] [$OS].out libbzip2.a[$OS]
 
+nuke:V:
+	rm -f *.[$OS] [$OS].out *.acid libbzip2.a[$OS]
