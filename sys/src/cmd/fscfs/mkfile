@@ -21,6 +21,3 @@ BIN=/$objtype/bin
 </sys/src/cmd/mkone
 
 cfs.$O:		$HFILES
-
-clean:V:
-	rm -f *.[$OS] [$OS].*

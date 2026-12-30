@@ -29,11 +29,12 @@ LD=pcc
 YFLAGS = -d -S
 CFLAGS=-FTV -c
 
+CLEANFILES=\
+	grap.c\
+	grapl.c\
+
 grap.c:	y.tab.c
 	mv $prereq $target
 
 grapl.c:	$LFILES
 	$LEX -t $prereq > $target
-
-clean:V:
-	rm -f [$OS].out *.[$OS] y.tab.? lex.yy.c grapl.c grap.c grap

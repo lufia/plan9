@@ -35,6 +35,10 @@ smtpd.$O: 	smtpd.h
 
 smtp.$O to.$O: 	smtp.h
 
+CLEANFILES=\
+	smtpd.tab.c\
+	rfc822.tab.c\
+
 smtpd.tab.c: smtpd.y smtpd.h
 	yacc -o xxx smtpd.y
 	sed 's/yy/zz/g' < xxx > $target
@@ -42,9 +46,6 @@ smtpd.tab.c: smtpd.y smtpd.h
 
 rfc822.tab.c: rfc822.y smtp.h
 	yacc -d -o $target rfc822.y
-
-clean:V:
-	rm -f *.[$OS] [$OS].$TARG smtpd.tab.c rfc822.tab.c y.tab.? y.debug $TARG
 
 ../common/libcommon.a$O:
 	@{ 	
